@@ -5,6 +5,7 @@ import android.app.Activity;
 import android.content.Context;
 import android.content.Intent;
 import android.net.Uri;
+import android.os.Build;
 import android.os.Bundle;
 import android.provider.Settings;
 import android.view.View;
@@ -54,6 +55,28 @@ public class MainActivity extends Activity {
         return c.getSharedPreferences(PREFS, MODE_PRIVATE).getBoolean(KEY_ASK_FIRST, false);
     }
 
+    private static final String KEY_STOPS = "stops"; // how many share sheets the guard stopped a group on
+    private static final String KEY_ASKED_NOTIFY = "asked_notify";
+
+    /** Adds one to the local "accidental group chats stopped" count (never leaves the phone). */
+    static void addStop(Context c) {
+        android.content.SharedPreferences p = c.getSharedPreferences(PREFS, MODE_PRIVATE);
+        p.edit().putInt(KEY_STOPS, p.getInt(KEY_STOPS, 0) + 1).apply();
+    }
+
+    static int stops(Context c) {
+        return c.getSharedPreferences(PREFS, MODE_PRIVATE).getInt(KEY_STOPS, 0);
+    }
+
+    /** Android 13+: ask once for notifications, used only for the "Guard is off" reminder. */
+    private void askNotifyOnce() {
+        if (Build.VERSION.SDK_INT < 33) return;
+        android.content.SharedPreferences p = getSharedPreferences(PREFS, MODE_PRIVATE);
+        if (p.getBoolean(KEY_ASKED_NOTIFY, false)) return;
+        p.edit().putBoolean(KEY_ASKED_NOTIFY, true).apply();
+        requestPermissions(new String[] {"android.permission.POST_NOTIFICATIONS"}, 1);
+    }
+
     private void setAskFirst(boolean value) {
         getSharedPreferences(PREFS, MODE_PRIVATE).edit().putBoolean(KEY_ASK_FIRST, value).apply();
     }
@@ -62,7 +85,7 @@ public class MainActivity extends Activity {
         if (value) {
             getSharedPreferences(PREFS, MODE_PRIVATE).edit().putBoolean(KEY_CONSENT, true).apply();
         } else {
-            // "Withdraw and delete": consent, the Block/Ask choice and the button position are all it stores.
+            // "Withdraw and delete": consent, the Block/Ask choice, the button position and the stopped count.
             getSharedPreferences(PREFS, MODE_PRIVATE).edit().clear().apply();
         }
     }
@@ -96,6 +119,12 @@ public class MainActivity extends Activity {
         boolean running = isServiceEnabled();
         box.addView(text(running ? R.string.status_on : R.string.status_off, 22));
         if (!running) box.addView(text(R.string.status_off_hint, 16));
+        int stops = stops(this);
+        if (stops > 0) {
+            TextView count = text(R.string.app_name, 18);
+            count.setText(getResources().getQuantityString(R.plurals.stops_count, stops, stops));
+            box.addView(count);
+        }
         box.addView(text(R.string.what_it_does, 16));
         box.addView(modeChooser());
         box.addView(text(R.string.how_to_enable, 16));
@@ -104,6 +133,11 @@ public class MainActivity extends Activity {
                 startActivity(new Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS));
             }
         }));
+        if (Build.VERSION.SDK_INT >= 33) {
+            box.addView(button(R.string.add_tile, new View.OnClickListener() {
+                @Override public void onClick(View v) { requestTile(); }
+            }));
+        }
         box.addView(text(R.string.bank_title, 18));
         box.addView(text(R.string.bank_help, 14));
         if (running) {
@@ -126,6 +160,7 @@ public class MainActivity extends Activity {
         }));
         box.addView(text(R.string.not_affiliated, 13));
         setContentView(scroll(box));
+        askNotifyOnce();
     }
 
     /**
@@ -139,6 +174,23 @@ public class MainActivity extends Activity {
             if (getPackageName().equals(info.getResolveInfo().serviceInfo.packageName)) return true;
         }
         return false;
+    }
+
+    /** Android 13+: the system's own "Add tile?" dialog, so the tile lands in Quick Settings in one tap. */
+    private void requestTile() {
+        android.app.StatusBarManager sbm = getSystemService(android.app.StatusBarManager.class);
+        sbm.requestAddTileService(new android.content.ComponentName(this, GuardTile.class),
+                getString(R.string.app_name),
+                android.graphics.drawable.Icon.createWithResource(this, R.drawable.ic_launcher_monochrome),
+                getMainExecutor(),
+                new java.util.function.Consumer<Integer>() {
+                    @Override public void accept(Integer result) {
+                        if (result == android.app.StatusBarManager.TILE_ADD_REQUEST_RESULT_TILE_ALREADY_ADDED) {
+                            android.widget.Toast.makeText(MainActivity.this, R.string.tile_already,
+                                    android.widget.Toast.LENGTH_LONG).show();
+                        }
+                    }
+                });
     }
 
     /** "When I tap Send to new group chat": Block it (default) / Ask me first. */

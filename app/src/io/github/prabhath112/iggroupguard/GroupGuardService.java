@@ -1,6 +1,12 @@
 package io.github.prabhath112.iggroupguard;
 
 import android.accessibilityservice.AccessibilityService;
+import android.app.Notification;
+import android.app.NotificationChannel;
+import android.app.NotificationManager;
+import android.app.PendingIntent;
+import android.content.Intent;
+import android.provider.Settings;
 import android.content.res.Configuration;
 import android.graphics.PixelFormat;
 import android.graphics.Rect;
@@ -57,6 +63,7 @@ public class GroupGuardService extends AccessibilityService {
     private static final long SETTLE_MS = 70; // unchanged this long = stopped (> 30-40 ms update gap)
 
     private final Handler handler = new Handler(Looper.getMainLooper());
+    private ShortcutDot shortcutDot; // green "on" dot on the floating accessibility shortcut
     // While searching (no overlay up) the watch-poll scans only Instagram's active window -- cheap, and
     // the sheet opens there. While an overlay IS up (window != null), the recheck scans deep (all windows)
     // so a button living in a non-active window stays covered and is not dropped by the next poll. The
@@ -102,12 +109,46 @@ public class GroupGuardService extends AccessibilityService {
 
     static boolean isRunning() { return running != null; }
 
+    private static volatile boolean pausedByApp;
+    private static final String REMINDER_CHANNEL = "paused";
+    private static final int REMINDER_ID = 1;
+
+    /** Shows (on) or clears (off) the "Guard is off, tap to turn it back on" notification. An app
+     *  cannot turn its own accessibility service back on, so this opens Accessibility settings. */
+    private void reminder(boolean show) {
+        NotificationManager nm = (NotificationManager) getSystemService(NOTIFICATION_SERVICE);
+        if (!show) {
+            nm.cancel(REMINDER_ID);
+            return;
+        }
+        nm.createNotificationChannel(new NotificationChannel(REMINDER_CHANNEL,
+                getString(R.string.reminder_channel), NotificationManager.IMPORTANCE_DEFAULT));
+        PendingIntent open = PendingIntent.getActivity(this, 0,
+                new Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+                PendingIntent.FLAG_IMMUTABLE);
+        nm.notify(REMINDER_ID, new Notification.Builder(this, REMINDER_CHANNEL)
+                .setSmallIcon(R.drawable.ic_launcher_monochrome)
+                .setContentTitle(getString(R.string.reminder_title))
+                .setContentText(getString(R.string.reminder_text))
+                .setContentIntent(open)
+                .setAutoCancel(true)
+                .build()); // no POST_NOTIFICATIONS grant on 13+ = silently not shown, nothing else breaks
+    }
+
+    /** One stopped group chat per share sheet, however many times the button is tapped. */
+    private void countStop() {
+        if (countedThisSheet) return;
+        countedThisSheet = true;
+        MainActivity.addStop(this);
+    }
+
     /** Turns the service off (as in Settings), e.g. so a banking app that refuses to run while an
      *  accessibility service is on can open. Turned back on from Settings or the volume-key shortcut. */
     static boolean pause() {
         GroupGuardService s = running;
         if (s == null) return false;
         Log.i(TAG, "paused by user");
+        pausedByApp = true; // the caller shows its own "paused" message, so onUnbind stays quiet
         s.hide();
         s.disableSelf();
         return true;
@@ -115,14 +156,21 @@ public class GroupGuardService extends AccessibilityService {
 
     private FrameLayout confirm;      // our own "Create a group chat?" popup (Ask me first mode)
     private boolean allowedThisSheet; // user said "Create group": leave the button alone until the sheet closes
+    private boolean countedThisSheet; // this sheet already added 1 to the "stopped" counter
 
     @Override
     protected void onServiceConnected() {
         wm = (WindowManager) getSystemService(WINDOW_SERVICE);
+        shortcutDot = new ShortcutDot(this, wm, handler);
+        shortcutDot.start();
         running = this;
         home = MainActivity.savedHome(this); // remembered across restarts (e.g. Pause for banking)
         GuardTile.refresh(this);
         Log.i(TAG, "connected sdk=" + Build.VERSION.SDK_INT);
+        // The accessibility shortcut (floating button / volume keys) gives no feedback for a service,
+        // and its icon is drawn by the system, so say it here.
+        reminder(false);
+        if (MainActivity.hasConsent(this)) Toast.makeText(this, R.string.toast_on, Toast.LENGTH_SHORT).show();
         refresh(true); // share sheet may already be open when the service is turned on
     }
 
@@ -411,6 +459,7 @@ public class GroupGuardService extends AccessibilityService {
                         if (MainActivity.askFirst(GroupGuardService.this)) {
                             showConfirm(selectedCount());
                         } else {
+                            countStop();
                             Toast.makeText(GroupGuardService.this, R.string.toast_blocked,
                                     Toast.LENGTH_SHORT).show();
                         }
@@ -449,6 +498,7 @@ public class GroupGuardService extends AccessibilityService {
         choreographer.removeFrameCallback(follow);
         lastButton.setEmpty();
         dismissConfirm();
+        countedThisSheet = false;
         if (allowedThisSheet) {
             allowedThisSheet = false; // the sheet closed: the next share asks again
             Log.i(TAG, "confirm reset");
@@ -497,6 +547,7 @@ public class GroupGuardService extends AccessibilityService {
         no.setOnClickListener(new View.OnClickListener() {
             @Override public void onClick(View v) {
                 Log.i(TAG, "confirm no");
+                countStop();
                 dismissConfirm();
             }
         });
@@ -528,6 +579,7 @@ public class GroupGuardService extends AccessibilityService {
         confirm.setOnClickListener(new View.OnClickListener() {
             @Override public void onClick(View v) { // tap outside the card = cancel
                 Log.i(TAG, "confirm no (outside)");
+                countStop();
                 dismissConfirm();
             }
         });
@@ -582,13 +634,20 @@ public class GroupGuardService extends AccessibilityService {
     @Override
     public boolean onUnbind(android.content.Intent intent) {
         running = null;
+        if (shortcutDot != null) shortcutDot.stop();
         GuardTile.refresh(this);
+        if (MainActivity.hasConsent(this)) {
+            if (!pausedByApp) Toast.makeText(this, R.string.toast_off, Toast.LENGTH_LONG).show();
+            reminder(true);
+        }
+        pausedByApp = false;
         return super.onUnbind(intent);
     }
 
     @Override
     public void onDestroy() {
         running = null;
+        if (shortcutDot != null) shortcutDot.stop();
         graceUntil = 0;
         hide();
         super.onDestroy();

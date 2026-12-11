@@ -4,6 +4,7 @@ import android.app.PendingIntent;
 import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
+import android.content.pm.PackageManager;
 import android.os.Build;
 import android.provider.Settings;
 import android.service.quicksettings.Tile;
@@ -13,7 +14,8 @@ import android.widget.Toast;
 /**
  * Quick Settings tile. Some banking apps refuse to open while any accessibility service is on, so
  * this is the fast way to step aside: tap while on = pause (the service turns itself off, exactly
- * like switching it off in Settings); tap while off = open Accessibility settings to turn it back on.
+ * like switching it off in Settings); tap while off = turn it back on directly if WRITE_SECURE_SETTINGS
+ * was granted over adb, otherwise open Accessibility settings.
  */
 public class GuardTile extends TileService {
 
@@ -38,6 +40,38 @@ public class GuardTile extends TileService {
         tile.updateTile();
     }
 
+    /**
+     * Turns the service on directly, like the system shortcut does. Only possible when the user granted
+     * WRITE_SECURE_SETTINGS once over adb (no app can grant it to itself); otherwise returns false and
+     * the tile opens Accessibility settings instead.
+     */
+    private boolean turnOn() {
+        if (checkSelfPermission("android.permission.WRITE_SECURE_SETTINGS")
+                != PackageManager.PERMISSION_GRANTED) return false;
+        String me = new ComponentName(this, GroupGuardService.class).flattenToString();
+        String list = Settings.Secure.getString(getContentResolver(),
+                Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES);
+        StringBuilder others = new StringBuilder();
+        if (list != null) {
+            for (String s : list.split(":")) {
+                if (s.isEmpty() || s.equalsIgnoreCase(me)) continue;
+                others.append(others.length() == 0 ? "" : ":").append(s);
+            }
+        }
+        try {
+            // Write without us first: if we were listed but not bound (force-stopped), re-adding rebinds.
+            Settings.Secure.putString(getContentResolver(),
+                    Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES, others.toString());
+            Settings.Secure.putString(getContentResolver(),
+                    Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES,
+                    others.length() == 0 ? me : others + ":" + me);
+            Settings.Secure.putInt(getContentResolver(), Settings.Secure.ACCESSIBILITY_ENABLED, 1);
+        } catch (SecurityException e) {
+            return false; // permission revoked in between
+        }
+        return true; // the service shows "IG Group Guard is ON" and refreshes this tile when it binds
+    }
+
     @Override
     public void onClick() {
         if (GroupGuardService.pause()) {
@@ -45,6 +79,7 @@ public class GuardTile extends TileService {
             onStartListening();
             return;
         }
+        if (turnOn()) return;
         Intent settings = new Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
         if (Build.VERSION.SDK_INT >= 34) {

@@ -5,7 +5,7 @@ permalink: /privacy-policy
 
 # IG Group Guard Privacy Policy
 
-Effective date: 5 November 2026
+Effective date: 11 December 2026
 
 This policy explains what the IG Group Guard Android app (package `io.github.prabhath112.iggroupguard`) does with information on your phone. IG Group Guard is made by Prabhath (GitHub user prabhath112).
 
@@ -21,6 +21,7 @@ IG Group Guard uses the Android Accessibility Service API. With your permission 
 
 - Reads the on-screen window structure of the Instagram app on your phone: view ids, screen positions (bounds) and button labels. It does this in memory, only to find the "Send to new group chat" button, so it can draw an overlay over it. In "Ask me first" mode it also reads the number shown on that button (for example "(3)") to say in its own popup how many people the group would include.
 - Receives events only from Instagram. While the overlay is shown it checks every 300 ms which app is on screen (no content is read from other apps), so it can remove the overlay as soon as you leave Instagram.
+- While it is on, once a second it looks in Android's list of system windows for the accessibility shortcut button labelled "IG Group Guard" and reads only that button's screen position, to draw a small green "on" dot on it. It does not read the content of any other app or window.
 
 It keeps nothing after each check.
 
@@ -33,13 +34,15 @@ It keeps nothing after each check.
 
 ## What is stored on your phone
 
-IG Group Guard stores three values in its local app preferences: whether you agreed to the in-app disclosure (yes or no), your choice of what happens when you tap the covered button ("Block it" or "Ask me first"), and where that button sits on your screen when the share sheet opens (one rectangle in screen pixels, so the cover appears instantly). None of them is personal data. Debug log lines, if any, contain only rectangle coordinates (screen positions), no personal data.
+IG Group Guard stores four values in its local app preferences: whether you agreed to the in-app disclosure (yes or no), your choice of what happens when you tap the covered button ("Block it" or "Ask me first"), where that button sits on your screen when the share sheet opens (one rectangle in screen pixels, so the cover appears instantly), and a count of how many accidental group chats it stopped (one number, shown only in the app). None of them is personal data, and none leaves your phone.
+
+On Android 13 and newer the app asks once for permission to show notifications. It uses it for one notification only: "IG Group Guard is off, tap to turn it back on", shown when the guard is switched off. Saying no changes nothing else. Debug log lines, if any, contain only rectangle coordinates (screen positions), no personal data.
 
 ## Your consent
 
 When you first open IG Group Guard, it shows this disclosure and asks you to tap "Agree" or "No thanks":
 
-> IG Group Guard uses the Accessibility Service API. It reads the layout of Instagram's share screen on your phone (button names and positions) only to find the "Send to new group chat" button and cover it, so a group is never created by an accidental tap. IG Group Guard does not read your messages or contacts, does not collect or store any personal data, and has no internet access, so nothing leaves your phone. You can turn it off any time in Settings > Accessibility.
+> IG Group Guard uses the Accessibility Service API. It reads the layout of Instagram's share screen on your phone (button names and positions) only to find the "Send to new group chat" button and cover it, so a group is never created by an accidental tap. While it is on, it also reads where Android's accessibility shortcut button for IG Group Guard is on screen, to mark it with a small green dot. IG Group Guard does not read your messages or contacts, does not collect or store any personal data, and has no internet access, so nothing leaves your phone. You can turn it off any time in Settings > Accessibility.
 
 The service does nothing until you agree. If you tap "No thanks", the disclosure shows again the next time you open the app.
 
@@ -55,11 +58,11 @@ IG Group Guard is meant for people aged 13 and older, the same minimum age as In
 
 ## Security
 
-Because IG Group Guard collects no personal data and has no internet access, there is no personal data to transmit or protect on a server. The only stored values are the consent flag, the Block it / Ask me first choice and the button's screen position, kept in the app's private storage on your phone.
+Because IG Group Guard collects no personal data and has no internet access, there is no personal data to transmit or protect on a server. The only stored values are the consent flag, the Block it / Ask me first choice, the button's screen position and the stopped-chats count, kept in the app's private storage on your phone.
 
 ## Deleting your data
 
-"Withdraw consent and delete data" in the app, or uninstalling IG Group Guard, deletes all three stored values. No other data exists, so there is nothing else to delete.
+"Withdraw consent and delete data" in the app, or uninstalling IG Group Guard, deletes all four stored values. No other data exists, so there is nothing else to delete.
 
 ## Changes to this policy
 

@@ -6,6 +6,31 @@ as the GitHub Release notes.
 
 ## [Unreleased]
 
+## [2.2.0] - 2026-12-11
+
+### Added
+- ON/OFF message when IG Group Guard starts or stops. Android's accessibility shortcut (floating
+  button or volume keys) gives no feedback and its icon cannot change, so you could not tell whether
+  a tap turned the guard on or off. Pause for banking and the tile keep their own "paused" message.
+- Green dot on the floating accessibility shortcut button while the guard is on (no dot = off).
+  Android draws that button with the manifest icon and apps cannot change it, so the service draws a
+  small, untouchable dot over it, found by its label in the system window list (checked every second).
+- "Add IG Group Guard to Quick Settings" button (Android 13+) opens Android's own "Add tile?" dialog,
+  so the On/Paused tile is one tap away without editing Quick Settings.
+- The tile can turn the guard back on (not only pause it) if you grant one permission once from a
+  computer: `adb shell pm grant io.github.prabhath112.iggroupguard android.permission.WRITE_SECURE_SETTINGS`.
+  Android lets no app turn on its own accessibility service otherwise, so without it the tile opens
+  Accessibility settings as before.
+  On OnePlus/Oppo/Realme turn on Developer options > Disable permission monitoring and reconnect USB
+  first; on Xiaomi, USB debugging (Security settings).
+- "Stopped N accidental group chats" on the app screen. Counted once per share screen (Block it: the
+  first blocked tap; Ask me first: Cancel or tapping outside the popup). Stored only on the phone;
+  "Withdraw consent and delete data" resets it.
+- Reminder notification when the guard is switched off: "IG Group Guard is off, tap to turn it back
+  on" opens Accessibility settings (an app cannot turn its own accessibility service back on). Cleared
+  when the guard is on again. Android 13+ asks once for notification permission; saying no only hides
+  the reminder.
+
 ## [2.1.1] - 2026-11-12
 
 ### Fixed
