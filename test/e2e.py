@@ -539,6 +539,9 @@ def main():
     # e.g. ColorOS: CLEAR_APP_USER_DATA denied.)
     adb("uninstall", APP, check=False)
     adb("install", APP_APK)
+    # Android 13+: the app asks once for notifications (the "turned off" reminder). Grant it up front so
+    # that system dialog never covers the status screen the cases read. No-op error on API < 33.
+    adb("shell", f"pm grant {APP} android.permission.POST_NOTIFICATIONS", check=False)
     # Reinstall kills the process like a force-stop. Android 11 then marks the service "crashed" and
     # only re-binds if the app process is alive when the setting is toggled, so start it first
     # (what a user does by opening the app).
