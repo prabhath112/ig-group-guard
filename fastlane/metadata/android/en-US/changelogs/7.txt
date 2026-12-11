@@ -1,0 +1,3 @@
+Shows "IG Group Guard is ON / OFF" when you use the accessibility shortcut, plus a green dot on the shortcut button while it is on.
+The app shows how many accidental group chats it stopped.
+A reminder notification when the guard is off, tap it to turn it back on.

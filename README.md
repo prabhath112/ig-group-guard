@@ -61,6 +61,14 @@ button in the app, the **Quick Settings tile**, or the volume-key **accessibilit
 downloaded accessibility app to be off (launchers included) and ask for a phone restart afterwards. Android does not let an app switch its own accessibility
 service back on, so turning it on again is one tap in Settings, the tile, or the shortcut.
 
+**Tile that also turns it back on (optional, needs a computer once):** Android lets the Quick Settings
+tile only pause IG Group Guard. To let the tile turn it back on as well, connect the phone with USB
+debugging and run `adb shell pm grant io.github.prabhath112.iggroupguard android.permission.WRITE_SECURE_SETTINGS`.
+OnePlus / Oppo / Realme (ColorOS): first turn on **Developer options → Disable permission monitoring**,
+then unplug and replug the USB cable (or run `adb reconnect`), otherwise the grant fails with
+`GRANT_RUNTIME_PERMISSIONS`. Xiaomi: turn on **USB debugging (Security settings)**. The grant stays after
+you switch these back off.
+
 **"Blocked by Play Protect"?** In India and some other countries, Google Play Protect's
 [enhanced fraud protection](https://blog.google/intl/en-in/products/launching-enhanced-fraud-protection-pilot-in-india/)
 blocks apps that declare an Accessibility service when they are installed from a browser, chat app

@@ -62,6 +62,15 @@ right under "Send separately". One stray tap puts everyone you selected into one
 IG Group Guard greys that button out so it cannot be tapped. "Send separately" keeps working.</p>
 <p>Prefer a choice? Switch to <strong>Ask me first</strong> in the app: tapping the button then opens a
 popup asking whether you really want a group with everyone selected.</p>
+<h2 id="status">Always know if it is on</h2>
+<ul>
+<li>Turning it on or off with Android's accessibility shortcut (the floating button or both volume
+keys) shows <strong>"IG Group Guard is ON"</strong> or <strong>"IG Group Guard is OFF"</strong>.</li>
+<li>While it is on, a small green dot sits on the floating shortcut button. No dot means it is off.</li>
+<li>When it is off, a notification reminds you: tap it to turn IG Group Guard back on.</li>
+<li>Add the Quick Settings tile from the app (Android 13 or newer) to pause it from the notification shade.</li>
+<li>The app shows how many accidental group chats it has stopped. The count stays on your phone.</li>
+</ul>
 <p><a class="btn" href="${APK}">Download APK for Android</a></p>
 <p class="muted">${version}. <a href="${SUMS}">SHA-256 checksums</a>. Android 8.0 or newer.</p>
 <h2>Privacy</h2>
@@ -77,8 +86,9 @@ Read the <a href="privacy-policy">privacy policy</a>.</p>
 <h2 id="banking">Bank or payment app will not open?</h2>
 <p>Some banking and payment apps refuse to start while any accessibility service is on. That is
 their anti-fraud rule, not a fault in IG Group Guard. Pause it while banking with the
-<strong>Pause for banking</strong> button in the app, the Quick Settings tile, or the volume-key
-accessibility shortcut, and turn it back on afterwards.</p>
+<strong>Pause for banking</strong> button in the app, the Quick Settings tile, or the accessibility
+shortcut (floating button or volume keys). When you are done, tap the "IG Group Guard is off"
+notification, the tile or the shortcut to turn it back on.</p>
 <h2 id="play-protect">"Blocked by Play Protect"?</h2>
 <p>In India and some other countries, Google Play Protect blocks any app that uses the Accessibility
 service when it is installed from a browser, chat app or file manager. IG Group Guard needs that
