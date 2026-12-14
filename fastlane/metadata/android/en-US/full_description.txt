@@ -9,15 +9,22 @@ TWO MODES (your choice, in the app)
 - Ask me first: tapping the button opens IG Group Guard's own "Create a group chat?" popup showing how many people are selected. Choose Create group to go ahead (for that share only), or Cancel to keep it blocked.
 
 ONLY ACTIVE IN INSTAGRAM
-IG Group Guard works only while Instagram is open. The moment you leave Instagram it sleeps: no overlay, no background work.
+IG Group Guard covers the button only while Instagram is open. The moment you leave Instagram the overlay goes away. The only other work it does while on is a once-a-second check for the accessibility shortcut button, to draw a small "on" dot on it.
+
+ALWAYS KNOW IF IT IS ON
+- Turning it on or off with the accessibility shortcut shows "IG Group Guard is ON" or "OFF".
+- A small green dot on the floating shortcut button while it is on.
+- A reminder notification while it is off: tap it to turn IG Group Guard back on.
+- A Quick Settings tile (add it from the app on Android 13+).
+- The app shows how many accidental group chats it has stopped. The count stays on your phone.
 
 PRIVACY
 - No internet permission. Nothing leaves your phone.
-- No data collected, stored or shared. No ads, no analytics, no accounts. Free and open source.
+- No personal data collected, stored or shared. No ads, no analytics, no accounts. Free and open source.
 - Does not read your messages or contacts.
 
 HOW IT WORKS
-It uses the Android Accessibility Service API only to find that one button on Instagram's share screen and cover it. On first launch it shows a clear disclosure and does nothing until you tap Agree. Turn it off any time in Settings > Accessibility, the Quick Settings tile, or the volume-key shortcut.
+It uses the Android Accessibility Service API only to find that one button on Instagram's share screen and cover it. On first launch it shows a clear disclosure and does nothing until you tap Agree. Turn it off any time in Settings > Accessibility, the Quick Settings tile, or the accessibility shortcut.
 
 IG Group Guard is not an accessibility tool for people with disabilities. It uses the Accessibility API only for the feature above.
 
