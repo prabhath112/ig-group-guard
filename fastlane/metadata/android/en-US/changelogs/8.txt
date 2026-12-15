@@ -1,0 +1,1 @@
+New package name (io.iggroupguard.vercel.app) for Google Play. If you installed an older version from GitHub, uninstall it first, then install this one and turn it on again.

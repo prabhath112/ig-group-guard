@@ -7,7 +7,7 @@ permalink: /terms
 
 Effective date: 5 November 2026
 
-These terms apply to the IG Group Guard Android app (package `io.github.prabhath112.iggroupguard`), made by Prabhath (GitHub user prabhath112). By installing or using IG Group Guard you agree to them.
+These terms apply to the IG Group Guard Android app (package `io.iggroupguard.vercel.app`), made by Prabhath (GitHub user prabhath112). By installing or using IG Group Guard you agree to them.
 
 ## Free app
 

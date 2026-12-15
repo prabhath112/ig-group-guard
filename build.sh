@@ -30,6 +30,9 @@ PY=""; for c in python3 python; do "$c" -c "" >/dev/null 2>&1 && { PY=$c; break;
 # Windows build-tools ship .bat/.exe wrappers; Linux ones have no extension.
 tool() { for t in "$BT/$1" "$BT/$1.bat" "$BT/$1.exe"; do [ -f "$t" ] && { echo "$t"; return; }; done
          echo "missing build tool: $1 in $BT" >&2; exit 1; }
+# Play package (applicationId). Java code stays in io.github.prabhath112.iggroupguard; aapt2 renames only the
+# installed package and fully qualifies the manifest's relative class names (like Gradle's namespace vs applicationId).
+APP_ID=io.iggroupguard.vercel.app
 AAPT2=$(tool aapt2); D8=$(tool d8); ZIPALIGN=$(tool zipalign); APKSIGNER=$(tool apksigner)
 
 zip_add() { # <zip> <file> <name inside zip>
@@ -40,7 +43,8 @@ compile() { # <module dir> -> build/<module>/{res.zip,classes.dex,aligned.apk}
   local mod=$1 out=build/$1
   mkdir -p "$out/classes" "$out/gen"
   "$AAPT2" compile --dir "$mod/res" -o "$out/res.zip"
-  "$AAPT2" link -I "$JAR" --manifest "$mod/AndroidManifest.xml" \
+  local rename=(); [ "$mod" = app ] && rename=(--rename-manifest-package "$APP_ID")
+  "$AAPT2" link -I "$JAR" --manifest "$mod/AndroidManifest.xml" "${rename[@]}" \
     --java "$out/gen" -o "$out/base.apk" "$out/res.zip"
   # shellcheck disable=SC2046  # file lists are plain paths without spaces
   javac -encoding UTF-8 -source 8 -target 8 -bootclasspath "$JAR" -Xlint:-options -Werror \
@@ -61,7 +65,7 @@ sign_apk() { # <module> <keystore> <alias> <pass> <output>
 bundle() { # app module -> build/ig-group-guard-release.aab (signed below with jarsigner)
   local out=build/app stage=build/app/bundle
   "$AAPT2" link --proto-format -I "$JAR" --manifest app/AndroidManifest.xml \
-    -o "$out/proto.apk" "$out/res.zip"
+    --rename-manifest-package "$APP_ID" -o "$out/proto.apk" "$out/res.zip"
   rm -rf "$stage" && mkdir -p "$stage"
   "$PY" -I - "$out/proto.apk" "$out/classes.dex" "$stage/base.zip" <<'EOF'
 import sys, zipfile
