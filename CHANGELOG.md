@@ -6,6 +6,13 @@ as the GitHub Release notes.
 
 ## [Unreleased]
 
+## [2.3.0] - 2026-12-14
+
+### Changed
+- New package name `io.iggroupguard.vercel.app` (the Google Play package). Android treats it as a
+  different app: if you installed 2.2.0 or older from GitHub, uninstall that one first, then install
+  2.3.0 and turn it on again in Accessibility settings. The tile's adb grant now uses the new name.
+
 ## [2.2.0] - 2026-12-11
 
 ### Added

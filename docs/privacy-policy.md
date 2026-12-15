@@ -7,7 +7,7 @@ permalink: /privacy-policy
 
 Effective date: 11 December 2026
 
-This policy explains what the IG Group Guard Android app (package `io.github.prabhath112.iggroupguard`) does with information on your phone. IG Group Guard is made by Prabhath (GitHub user prabhath112).
+This policy explains what the IG Group Guard Android app (package `io.iggroupguard.vercel.app`) does with information on your phone. IG Group Guard is made by Prabhath (GitHub user prabhath112).
 
 Short version: IG Group Guard does not collect, store, or share any personal data. It has no internet access, so nothing leaves your phone.
 

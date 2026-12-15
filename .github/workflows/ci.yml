@@ -72,7 +72,7 @@ jobs:
           set -euo pipefail
           aapt2="$ANDROID_HOME/build-tools/36.0.0/aapt2"
           "$aapt2" dump badging build/ig-group-guard-debug.apk > badging.txt
-          grep -q "package: name='io.github.prabhath112.iggroupguard'" badging.txt
+          grep -q "package: name='io.iggroupguard.vercel.app'" badging.txt
           grep -q "targetSdkVersion:'36'" badging.txt
           if grep -q "android.permission.INTERNET" badging.txt; then
             echo "::error::INTERNET permission found; privacy policy says the app has none"; exit 1
