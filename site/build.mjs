@@ -78,6 +78,7 @@ keys) shows <strong>"IG Group Guard is ON"</strong> or <strong>"IG Group Guard i
 Read the <a href="privacy-policy">privacy policy</a>.</p>
 <h2>Install</h2>
 <ol>
+<li>Had version 2.2 or older? Uninstall it first: 2.3 has a new package name, so Android sees it as a different app.</li>
 <li>Download and open the APK, allow installing from your browser if Android asks.</li>
 <li>Open IG Group Guard, read the notice and tap <strong>Agree</strong>.</li>
 <li>Tap <strong>Open Accessibility settings</strong> → Installed apps → IG Group Guard → On.</li>

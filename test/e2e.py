@@ -20,8 +20,9 @@ import xml.etree.ElementTree as ET
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 APP_APK = os.path.join(ROOT, "build", "ig-group-guard-debug.apk")
 FIXTURE_APK = os.path.join(ROOT, "build", "ig-group-guard-fixture.apk")
-APP = "io.github.prabhath112.iggroupguard"
-SERVICE = APP + "/.GroupGuardService"
+APP = "io.iggroupguard.vercel.app"  # installed package (build.sh APP_ID)
+CLS = "io.github.prabhath112.iggroupguard"  # Java package of the classes
+SERVICE = f"{APP}/{CLS}.GroupGuardService"
 IG = "com.instagram.android"
 GROUP_ID = IG + ":id/direct_send_to_group_button_vertical"
 SEPARATE_ID = IG + ":id/direct_send_button_multi_select"
@@ -284,7 +285,7 @@ def tc11():
     shown = agree = None
     texts = []
     for _ in range(5):
-        sh(f"am start -n {APP}/.MainActivity")
+        sh(f"am start -n {APP}/{CLS}.MainActivity")
         time.sleep(2)
         tree = dump()
         texts = [n.get("text") or "" for n in tree.iter("node")]
@@ -317,7 +318,7 @@ def tc12():
 def set_mode(ask_first):
     """Pick "Ask me first" or "Block it (default)" on the app's status screen."""
     label = "Ask me first" if ask_first else "Block it (default)"
-    sh(f"am start -n {APP}/.MainActivity")
+    sh(f"am start -n {APP}/{CLS}.MainActivity")
     time.sleep(2)
     node = next((n for n in dump().iter("node") if n.get("text") == label), None)
     if node is None:
@@ -443,7 +444,7 @@ def tc15():
         # MainActivity rebuilds its view on every onResume, which resets the scroll to the top, so
         # finding then tapping in separate steps races (the button drops below the fold between them).
         # Open, scroll until the button is on screen, and tap it from the SAME dump, all in one go.
-        sh(f"am start -n {APP}/.MainActivity")
+        sh(f"am start -n {APP}/{CLS}.MainActivity")
         time.sleep(1.2)
         node = None
         for _ in range(5):
@@ -472,7 +473,7 @@ def tc15():
 def overlay_window_frame():
     """Frame of our overlay window from the window manager, or None. Needs no uiautomator."""
     out = sh("dumpsys window windows")
-    m = re.search(r"iggroupguard, frame=\[Rect\((-?\d+), (-?\d+) - (-?\d+), (-?\d+)\)\]", out)
+    m = re.search(r"(?:iggroupguard|vercel\.app), frame=\[Rect\((-?\d+), (-?\d+) - (-?\d+), (-?\d+)\)\]", out)
     return tuple(map(int, m.groups())) if m else None
 
 
@@ -545,7 +546,7 @@ def main():
     # Reinstall kills the process like a force-stop. Android 11 then marks the service "crashed" and
     # only re-binds if the app process is alive when the setting is toggled, so start it first
     # (what a user does by opening the app).
-    sh(f"am start -n {APP}/.MainActivity")
+    sh(f"am start -n {APP}/{CLS}.MainActivity")
     time.sleep(2)
     if real:
         print("real Instagram found (", ig.strip(), ") -> real mode, no taps on Instagram")
