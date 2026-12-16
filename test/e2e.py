@@ -446,14 +446,18 @@ def tc15():
         # Open, scroll until the button is on screen, and tap it from the SAME dump, all in one go.
         sh(f"am start -n {APP}/{CLS}.MainActivity")
         time.sleep(1.2)
-        node = None
-        for _ in range(5):
+        # Slow swipes (no fling) and tap only once two dumps agree on the button's position: a fast
+        # swipe kept scrolling after the dump, so the tap landed where the button had been (flaky on CI).
+        node, last = None, None
+        for _ in range(8):
             node = next((n for n in dump().iter("node") if n.get("text") == "Pause for banking"), None)
-            if node:
+            if node is not None and bounds(node) == last:
                 break
-            sh("input swipe 540 1700 540 500 250")
-            time.sleep(0.4)
-        if node is None:
+            last = bounds(node) if node is not None else None
+            if node is None:
+                sh("input swipe 540 1500 540 900 1200")
+            time.sleep(0.5)
+        if node is None or bounds(node) != last:
             continue
         tap(*center(bounds(node)))
         # Paused = service turned itself off: it leaves the enabled list (match by package, which is
