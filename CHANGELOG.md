@@ -6,6 +6,14 @@ as the GitHub Release notes.
 
 ## [Unreleased]
 
+## [2.3.1] - 2026-12-21
+
+### Changed
+- Outside Instagram the service now does nothing at all unless you set up the floating
+  accessibility shortcut for IG Group Guard. Before, the green ON dot check looked at the small
+  system windows every second on every screen, even with no shortcut. It now starts only when the
+  shortcut is added and stops when it is removed.
+
 ## [2.3.0] - 2026-12-14
 
 ### Changed

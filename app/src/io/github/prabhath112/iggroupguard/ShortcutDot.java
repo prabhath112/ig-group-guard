@@ -1,10 +1,13 @@
 package io.github.prabhath112.iggroupguard;
 
 import android.accessibilityservice.AccessibilityService;
+import android.database.ContentObserver;
 import android.graphics.PixelFormat;
 import android.graphics.Rect;
 import android.graphics.drawable.GradientDrawable;
+import android.os.Build;
 import android.os.Handler;
+import android.provider.Settings;
 import android.view.Gravity;
 import android.view.View;
 import android.view.WindowManager;
@@ -48,14 +51,51 @@ final class ShortcutDot {
         this.size = Math.round(5 * service.getResources().getDisplayMetrics().density);
     }
 
+    // Floating accessibility button targets (Settings.Secure.ACCESSIBILITY_BUTTON_TARGETS, hidden constant).
+    private static final String BUTTON_TARGETS = "accessibility_button_targets";
+
+    private final ContentObserver targets = new ContentObserver(null) {
+        @Override public void onChange(boolean selfChange) { handler.post(resync); }
+    };
+    private final Runnable resync = new Runnable() { @Override public void run() { sync(); } };
+    private boolean watching;
+
+    /** Polls only while the floating shortcut button is set up for this app, so outside Instagram the
+     *  service does nothing at all unless the user added the shortcut. The floating button exists from
+     *  Android 11; before that the button sits in the navigation bar and has no dot. */
     void start() {
-        handler.removeCallbacks(poll);
-        handler.post(poll);
+        if (Build.VERSION.SDK_INT < 30) return;
+        if (!watching) {
+            service.getContentResolver().registerContentObserver(
+                    Settings.Secure.getUriFor(BUTTON_TARGETS), false, targets);
+            watching = true;
+        }
+        sync();
     }
 
     void stop() {
+        if (watching) {
+            service.getContentResolver().unregisterContentObserver(targets);
+            watching = false;
+        }
         handler.removeCallbacks(poll);
         update(null);
+    }
+
+    private void sync() {
+        handler.removeCallbacks(poll);
+        boolean on = shortcutSet();
+        android.util.Log.i(GroupGuardService.TAG, "shortcut dot " + (on ? "watching" : "idle"));
+        if (on) handler.post(poll); else update(null);
+    }
+
+    private boolean shortcutSet() {
+        try {
+            String t = Settings.Secure.getString(service.getContentResolver(), BUTTON_TARGETS);
+            return t != null && t.contains(service.getPackageName() + "/");
+        } catch (SecurityException e) {
+            return true; // ponytail: setting not readable on this build, keep the old always-poll behaviour
+        }
     }
 
     /** Screen bounds of the floating shortcut button for this app, or null if it is not on screen. */
