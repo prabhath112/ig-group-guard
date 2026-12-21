@@ -1,0 +1,1 @@
+Outside Instagram the app now does nothing at all unless you set up the floating accessibility shortcut for it.

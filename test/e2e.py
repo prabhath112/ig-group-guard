@@ -428,6 +428,23 @@ def service_bound():
     return "Service[label=IG Group Guard" in sh("dumpsys accessibility || true")
 
 
+@case("TC17", "outside Instagram nothing runs unless the floating shortcut is set up for us")
+def tc17():
+    if int(sh("getprop ro.build.version.sdk")) < 30:
+        return True, "no floating shortcut before Android 11: dot never polls"
+    sh("settings delete secure accessibility_button_targets")
+    mark_log()
+    rebind_service()
+    idle = bool(wait_for(lambda: "shortcut dot idle" in guard_log(), 10))
+    mark_log()
+    sh(f"settings put secure accessibility_button_targets {SERVICE}")
+    watching = bool(wait_for(lambda: "shortcut dot watching" in guard_log(), 5))
+    mark_log()
+    sh("settings delete secure accessibility_button_targets")
+    back_idle = bool(wait_for(lambda: "shortcut dot idle" in guard_log(), 5))
+    return idle and watching and back_idle, f"idle={idle} watching={watching} idle again={back_idle}"
+
+
 @case("TC15", "'Pause for banking' turns the service off; it can be turned back on")
 def tc15():
     # Clear the previous test's fixture so its share sheet (and our tap-swallowing overlay over the
@@ -570,7 +587,7 @@ def main():
         for c in (tc01, tc00, tc11):
             c()
         start_fixture("id")
-        cases = [tc02, tc03, tc04, tc05, tc06, tc07, tc08, tc09, tc12, tc13, tc14, tc15, tc16, tc10]
+        cases = [tc02, tc03, tc04, tc05, tc06, tc07, tc08, tc09, tc12, tc13, tc14, tc15, tc16, tc17, tc10]
 
     for c in cases:
         c()
